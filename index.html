@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HACCP - Trattoria Il Gusto</title>
+  <style>
+    :root {
+      --bg: #f7f5ef;
+      --panel: #fffdf8;
+      --ink: #24211c;
+      --muted: #746d61;
+      --line: #ded7c8;
+      --accent: #1f6f5b;
+      --accent-dark: #164b3f;
+      --warn: #b9472b;
+      --ok: #2c7a4b;
+      --soft: #e9f3ee;
+      --shadow: 0 14px 34px rgba(36, 33, 28, .09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, textarea { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+
+    aside {
+      background: #24211c;
+      color: #fffdf8;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      border-bottom: 1px solid rgba(255,255,255,.16);
+      padding-bottom: 22px;
+      margin-bottom: 18px;
+    }
+
+    .brand small {
+      color: #d8cfbd;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    h1, h2, h3 { margin: 0; }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.05;
+      margin-top: 8px;
+    }
+
+    .date-card {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      padding: 14px;
+      margin: 16px 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    aside label { color: #d8cfbd; }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 11px;
+      background: #fff;
+      color: var(--ink);
+      min-height: 42px;
+    }
+
+    textarea { resize: vertical; min-height: 76px; }
+
+    .nav {
+      display: grid;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .nav button {
+      width: 100%;
+      border: 0;
+      color: #fffdf8;
+      background: transparent;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .nav button.active, .nav button:hover {
+      background: rgba(255,255,255,.13);
+    }
+
+    main {
+      padding: 28px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .topbar p {
+      color: var(--muted);
+      margin: 7px 0 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 42px;
+      padding: 0 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn.danger {
+      border-color: #e8c7bd;
+      color: var(--warn);
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .panel-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .slot-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .slot-tabs button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      background: #fff;
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .slot-tabs button.active {
+      background: var(--soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .fridge-row, .clean-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.2fr) 140px minmax(180px, 1fr) 92px;
+      gap: 10px;
+      align-items: end;
+      border-top: 1px solid var(--line);
+      padding: 13px 0;
+    }
+
+    .clean-row {
+      grid-template-columns: minmax(220px, 1fr) 126px minmax(180px, 1fr) 92px;
+    }
+
+    .name strong { display: block; }
+
+    .name span, .status-note {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 850;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pill.ok {
+      background: #e9f6ee;
+      border-color: #c4e5d0;
+      color: var(--ok);
+    }
+
+    .pill.warn {
+      background: #fff0eb;
+      border-color: #efc9bc;
+      color: var(--warn);
+    }
+
+    .online-status {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      color: #d8cfbd;
+      font-size: 13px;
+    }
+
+    .online-status strong {
+      color: #fffdf8;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0;
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+    }
+
+    .check input {
+      width: 20px;
+      min-height: 20px;
+      accent-color: var(--accent);
+    }
+
+    .check label {
+      margin: 0;
+      color: var(--ink);
+      font-size: 15px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eee8da;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 12px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.45);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 30px;
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #24211c;
+      color: white;
+      padding: 12px 14px;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: .2s ease;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+        padding: 18px;
+      }
+      .nav { grid-template-columns: repeat(2, 1fr); }
+      main { padding: 18px; }
+      .topbar { flex-direction: column; }
+      .actions { justify-content: flex-start; }
+      .grid.two, .summary { grid-template-columns: 1fr; }
+      .fridge-row, .clean-row {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+    }
+
+    @media print {
+      body { background: white; }
+      aside, .actions, .nav, .slot-tabs, .toast { display: none !important; }
+      .app { display: block; }
+      main { max-width: none; padding: 0; }
+      .section { display: block; page-break-after: always; }
+      .panel { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <small>HACCP-Protokoll</small>
+        <h1>Trattoria<br>Il Gusto</h1>
+      </div>
+      <div class="date-card">
+        <label for="workDate">Datum</label>
+        <input id="workDate" type="date">
+      </div>
+      <div class="nav" role="tablist">
+        <button class="active" data-section="temperature">Temperature</button>
+        <button data-section="cleaning">Reinigung</button>
+        <button data-section="history">Verlauf</button>
+        <button data-section="online">Online</button>
+      </div>
+      <div class="online-status">
+        <span>Speicherung: <strong id="cloudState">Lokal</strong></span>
+        <span id="cloudUser">Kein Konto verbunden</span>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h2 id="pageTitle">Temperaturkontrolle</h2>
+          <p id="pageSubtitle">Zwei Kontrollen pro Tag: 15:00 Uhr und 23:00 Uhr.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="printBtn">Drucken</button>
+          <button class="btn" id="exportBtn">CSV exportieren</button>
+          <button class="btn danger" id="clearDayBtn">Tag leeren</button>
+        </div>
+      </div>
+
+      <section class="section active" id="temperature">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Kühlschränke und Tiefkühler</h3>
+              <p>Gemessene Temperatur eintragen: Die App zeigt sofort an, wenn der Wert außerhalb des Bereichs liegt.</p>
+            </div>
+            <span class="pill" id="tempProgress">0/14</span>
+          </div>
+          <div class="slot-tabs">
+            <button class="active" data-slot="15">Kontrolle 15:00</button>
+            <button data-slot="23">Kontrolle 23:00</button>
+          </div>
+          <div id="fridgeList"></div>
+        </div>
+      </section>
+
+      <section class="section" id="cleaning">
+        <div class="summary">
+          <div class="metric">
+            <span>Tägliche Reinigung</span>
+            <strong id="dailyMetric">0/0</strong>
+          </div>
+          <div class="metric">
+            <span>Wöchentliche Reinigung</span>
+            <strong id="weeklyMetric">0/0</strong>
+          </div>
+          <div class="metric">
+            <span>Heute erledigt</span>
+            <strong id="cleanPercent">0%</strong>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Tägliche Reinigung</h3>
+                <p>Jeden Tag zu erledigen.</p>
+              </div>
+            </div>
+            <div id="dailyCleaningList"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Wöchentliche Reinigung</h3>
+                <p>Eintragen, sobald sie in der Woche erledigt wurde.</p>
+              </div>
+            </div>
+            <div id="weeklyCleaningList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="history">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Gespeichertes Protokoll</h3>
+              <p>Übersicht der gespeicherten Kontrollen.</p>
+            </div>
+            <button class="btn danger" id="clearAllBtn">Alles löschen</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </section>
+
+      <section class="section" id="online">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Online-Speicherung</h3>
+              <p>Verbinde die App mit der E-Mail-Adresse, damit die Daten auf mehreren Geräten verfügbar sind.</p>
+            </div>
+            <span class="pill" id="cloudPill">Nicht verbunden</span>
+          </div>
+          <div class="grid two">
+            <div>
+              <label for="supabaseUrl">Supabase-Projektadresse</label>
+              <input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co">
+            </div>
+            <div>
+              <label for="supabaseKey">Öffentlicher anon-Schlüssel</label>
+              <input id="supabaseKey" type="password" placeholder="anon public key">
+            </div>
+            <div>
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" type="email" placeholder="E-Mail-Adresse">
+            </div>
+            <div>
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" type="password" placeholder="mindestens 6 Zeichen">
+            </div>
+          </div>
+          <div class="actions" style="justify-content:flex-start; margin-top:14px;">
+            <button class="btn primary" id="saveCloudConfigBtn">Konfiguration speichern</button>
+            <button class="btn" id="signupBtn">Konto erstellen</button>
+            <button class="btn" id="loginBtn">Einloggen</button>
+            <button class="btn" id="syncBtn">Jetzt synchronisieren</button>
+            <button class="btn danger" id="logoutBtn">Abmelden</button>
+          </div>
+          <p class="help" style="margin-top:14px;">
+            Solange kein Online-Projekt eingetragen ist, speichert die App lokal. Nach der Verbindung wird jede Änderung auch online gespeichert.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">Gespeichert</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const STORAGE_KEY = "haccp-trattoria-il-gusto-v1";
+    const CLOUD_CONFIG_KEY = "haccp-trattoria-il-gusto-cloud-v1";
+    const BUSINESS_ID = "trattoria-il-gusto";
+    const DEFAULT_CLOUD_CONFIG = {
+      url: "https://vtkagpzvncnphuwxkoqf.supabase.co",
+      key: "sb_publishable_9ozn3lfv76G-nezVBYEFTQ_03NuTF4P"
+    };
+    const DEFAULT_LOGIN_EMAIL = "TrattoriailGusto75@gmx.de";
+    const fridges = [
+      { id: "vino", name: "Weinkühlschrank", min: 1, max: 4 },
+      { id: "cucina", name: "Kühlschrank Küche", min: 0, max: 5 },
+      { id: "antipasti", name: "Kühlschrank Vorspeisen", min: 0, max: 5 },
+      { id: "secondi", name: "Kühlschrank Hauptgerichte", min: 0, max: 5 },
+      { id: "salse", name: "Kühlschrank Saucen", min: 0, max: 5 },
+      { id: "congelatore", name: "Tiefkühler", min: -24, max: -16 },
+      { id: "bevande", name: "Getränkekühlschrank", min: 0, max: 5 }
+    ];
+
+    const dailyCleaning = [
+      "Küche",
+      "Arbeitsflächen",
+      "Geräte",
+      "Herd",
+      "Ofen",
+      "Gastraum",
+      "Gäste-WC",
+      "Mitarbeiter-WC",
+      "Boden"
+    ];
+
+    const weeklyCleaning = [
+      "Dunstabzugshaube",
+      "Fenster"
+    ];
+
+    let activeSlot = "15";
+    let state = loadState();
+    let cloudConfig = loadCloudConfig();
+    let cloudClient = null;
+    let cloudUser = null;
+    let syncTimer = null;
+
+    const els = {
+      workDate: document.getElementById("workDate"),
+      pageTitle: document.getElementById("pageTitle"),
+      pageSubtitle: document.getElementById("pageSubtitle"),
+      fridgeList: document.getElementById("fridgeList"),
+      tempProgress: document.getElementById("tempProgress"),
+      dailyCleaningList: document.getElementById("dailyCleaningList"),
+      weeklyCleaningList: document.getElementById("weeklyCleaningList"),
+      dailyMetric: document.getElementById("dailyMetric"),
+      weeklyMetric: document.getElementById("weeklyMetric"),
+      cleanPercent: document.getElementById("cleanPercent"),
+      historyList: document.getElementById("historyList"),
+      cloudState: document.getElementById("cloudState"),
+      cloudUser: document.getElementById("cloudUser"),
+      cloudPill: document.getElementById("cloudPill"),
+      supabaseUrl: document.getElementById("supabaseUrl"),
+      supabaseKey: document.getElementById("supabaseKey"),
+      loginEmail: document.getElementById("loginEmail"),
+      loginPassword: document.getElementById("loginPassword"),
+      toast: document.getElementById("toast")
+    };
+
+    els.workDate.value = new Date().toISOString().slice(0, 10);
+    els.supabaseUrl.value = cloudConfig.url || "";
+    els.supabaseKey.value = cloudConfig.key || "";
+    els.loginEmail.value = DEFAULT_LOGIN_EMAIL;
+
+    document.querySelectorAll(".nav button").forEach((button) => {
+      button.addEventListener("click", () => showSection(button.dataset.section));
+    });
+
+    document.querySelectorAll(".slot-tabs button").forEach((button) => {
+      button.addEventListener("click", () => {
+        activeSlot = button.dataset.slot;
+        document.querySelectorAll(".slot-tabs button").forEach((item) => item.classList.toggle("active", item === button));
+        render();
+      });
+    });
+
+    els.workDate.addEventListener("change", render);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
+    document.getElementById("clearDayBtn").addEventListener("click", clearDay);
+    document.getElementById("clearAllBtn").addEventListener("click", clearAll);
+    document.getElementById("saveCloudConfigBtn").addEventListener("click", saveCloudConfig);
+    document.getElementById("signupBtn").addEventListener("click", signup);
+    document.getElementById("loginBtn").addEventListener("click", login);
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+    document.getElementById("syncBtn").addEventListener("click", syncAll);
+
+    render();
+    initCloud();
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { days: {} };
+      } catch {
+        return { days: {} };
+      }
+    }
+
+    function loadCloudConfig() {
+      try {
+        return { ...DEFAULT_CLOUD_CONFIG, ...(JSON.parse(localStorage.getItem(CLOUD_CONFIG_KEY)) || {}) };
+      } catch {
+        return { ...DEFAULT_CLOUD_CONFIG };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      showToast();
+      renderHistory();
+      scheduleCloudSync(selectedDate());
+    }
+
+    function selectedDate() {
+      return els.workDate.value;
+    }
+
+    function dayData(date = selectedDate()) {
+      if (!state.days[date]) {
+        state.days[date] = { temps: { "15": {}, "23": {} }, cleaning: { daily: {}, weekly: {} } };
+      }
+      return state.days[date];
+    }
+
+    function showSection(id) {
+      document.querySelectorAll(".nav button").forEach((button) => button.classList.toggle("active", button.dataset.section === id));
+      document.querySelectorAll(".section").forEach((section) => section.classList.toggle("active", section.id === id));
+      const titles = {
+        temperature: ["Temperaturkontrolle", "Zwei Kontrollen pro Tag: 15:00 Uhr und 23:00 Uhr."],
+        cleaning: ["Reinigungsprotokoll", "Tägliche und wöchentliche Aufgaben abhaken."],
+        history: ["HACCP-Verlauf", "Gespeicherte Kontrollen und Reinigungen."],
+        online: ["Online-Speicherung", "E-Mail-Zugang und Synchronisierung konfigurieren."]
+      };
+      els.pageTitle.textContent = titles[id][0];
+      els.pageSubtitle.textContent = titles[id][1];
+      render();
+    }
+
+    function render() {
+      renderFridges();
+      renderCleaning();
+      renderHistory();
+    }
+
+    function renderFridges() {
+      const data = dayData();
+      els.fridgeList.innerHTML = "";
+      fridges.forEach((fridge) => {
+        const entry = data.temps[activeSlot][fridge.id] || {};
+        const value = entry.value ?? "";
+        const status = temperatureStatus(fridge, value);
+        const row = document.createElement("div");
+        row.className = "fridge-row";
+        row.innerHTML = `
+          <div class="name">
+            <strong>${fridge.name}</strong>
+            <span>Grenzwert: ${fridge.min}°C / ${fridge.max}°C</span>
+          </div>
+          <div>
+            <label>Temperatur</label>
+            <input type="number" step="0.1" inputmode="decimal" value="${escapeHtml(value)}" placeholder="°C">
+          </div>
+          <div>
+            <label>Notizen</label>
+            <input type="text" value="${escapeHtml(entry.note || "")}" placeholder="Optional">
+          </div>
+          <span class="pill ${status.className}">${status.label}</span>
+        `;
+        const tempInput = row.querySelector("input[type='number']");
+        const noteInput = row.querySelector("input[type='text']");
+        const statusPill = row.querySelector(".pill");
+        tempInput.addEventListener("input", () => {
+          updateTemp(fridge.id, "value", tempInput.value);
+          const nextStatus = temperatureStatus(fridge, tempInput.value);
+          statusPill.className = `pill ${nextStatus.className}`;
+          statusPill.textContent = nextStatus.label;
+        });
+        noteInput.addEventListener("input", () => updateTemp(fridge.id, "note", noteInput.value));
+        els.fridgeList.appendChild(row);
+      });
+      updateTempProgress();
+    }
+
+    function renderCleaning() {
+      renderCleaningGroup("daily", dailyCleaning, els.dailyCleaningList);
+      renderCleaningGroup("weekly", weeklyCleaning, els.weeklyCleaningList);
+      updateCleaningMetrics();
+    }
+
+    function renderCleaningGroup(group, items, container) {
+      const data = dayData();
+      container.innerHTML = "";
+      items.forEach((name) => {
+        const id = slug(name);
+        const entry = data.cleaning[group][id] || {};
+        const row = document.createElement("div");
+        row.className = "clean-row";
+        row.innerHTML = `
+          <div class="name">
+            <strong>${name}</strong>
+            <span>${group === "daily" ? "Täglich" : "Wöchentlich"}</span>
+          </div>
+          <div class="check">
+            <input id="${group}-${id}" type="checkbox" ${entry.done ? "checked" : ""}>
+            <label for="${group}-${id}">Erledigt</label>
+          </div>
+          <div>
+            <label>Notizen</label>
+            <input type="text" value="${escapeHtml(entry.note || "")}" placeholder="Optional">
+          </div>
+          <span class="pill ${entry.done ? "ok" : ""}">${entry.done ? "Erledigt" : "Offen"}</span>
+        `;
+        const checkbox = row.querySelector("input[type='checkbox']");
+        const noteInput = row.querySelector("input[type='text']");
+        const statusPill = row.querySelector(".pill");
+        checkbox.addEventListener("change", () => {
+          updateCleaning(group, id, "done", checkbox.checked);
+          statusPill.className = `pill ${checkbox.checked ? "ok" : ""}`;
+          statusPill.textContent = checkbox.checked ? "Erledigt" : "Offen";
+        });
+        noteInput.addEventListener("input", () => updateCleaning(group, id, "note", noteInput.value));
+        container.appendChild(row);
+      });
+    }
+
+    function updateTemp(fridgeId, field, value) {
+      const data = dayData();
+      data.temps[activeSlot][fridgeId] = { ...(data.temps[activeSlot][fridgeId] || {}), [field]: value };
+      saveState();
+      updateTempProgress();
+    }
+
+    function updateCleaning(group, id, field, value) {
+      const data = dayData();
+      data.cleaning[group][id] = { ...(data.cleaning[group][id] || {}), [field]: value };
+      saveState();
+      updateCleaningMetrics();
+    }
+
+    function temperatureStatus(fridge, rawValue) {
+      if (rawValue === "" || rawValue === undefined) return { label: "Eintragen", className: "" };
+      const value = Number(rawValue);
+      if (Number.isNaN(value)) return { label: "Prüfen", className: "warn" };
+      if (value >= fridge.min && value <= fridge.max) return { label: "Ok", className: "ok" };
+      return { label: "Außerhalb", className: "warn" };
+    }
+
+    function updateTempProgress() {
+      const data = dayData();
+      const total = fridges.length * 2;
+      let done = 0;
+      ["15", "23"].forEach((slot) => {
+        fridges.forEach((fridge) => {
+          const value = data.temps[slot][fridge.id]?.value;
+          if (value !== undefined && value !== "") done += 1;
+        });
+      });
+      els.tempProgress.textContent = `${done}/${total}`;
+      els.tempProgress.className = `pill ${done === total ? "ok" : ""}`;
+    }
+
+    function updateCleaningMetrics() {
+      const data = dayData();
+      const dailyDone = dailyCleaning.filter((item) => data.cleaning.daily[slug(item)]?.done).length;
+      const weeklyDone = weeklyCleaning.filter((item) => data.cleaning.weekly[slug(item)]?.done).length;
+      const total = dailyCleaning.length + weeklyCleaning.length;
+      const done = dailyDone + weeklyDone;
+      els.dailyMetric.textContent = `${dailyDone}/${dailyCleaning.length}`;
+      els.weeklyMetric.textContent = `${weeklyDone}/${weeklyCleaning.length}`;
+      els.cleanPercent.textContent = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function renderHistory() {
+      const dates = Object.keys(state.days).sort().reverse();
+      if (!dates.length) {
+        els.historyList.innerHTML = `<div class="empty">Keine gespeicherten Kontrollen.</div>`;
+        return;
+      }
+
+      const rows = dates.map((date) => {
+        const data = dayData(date);
+        const tempsDone = ["15", "23"].reduce((count, slot) => {
+          return count + fridges.filter((fridge) => data.temps[slot]?.[fridge.id]?.value !== undefined && data.temps[slot]?.[fridge.id]?.value !== "").length;
+        }, 0);
+        const tempWarnings = ["15", "23"].flatMap((slot) => {
+          return fridges.filter((fridge) => temperatureStatus(fridge, data.temps[slot]?.[fridge.id]?.value).className === "warn")
+            .map((fridge) => `${slot}:00 ${fridge.name}`);
+        });
+        const dailyDone = dailyCleaning.filter((item) => data.cleaning.daily[slug(item)]?.done).length;
+        const weeklyDone = weeklyCleaning.filter((item) => data.cleaning.weekly[slug(item)]?.done).length;
+        return `
+          <tr>
+            <td>${formatDate(date)}</td>
+            <td>${tempsDone}/${fridges.length * 2}</td>
+            <td>${dailyDone}/${dailyCleaning.length}</td>
+            <td>${weeklyDone}/${weeklyCleaning.length}</td>
+            <td>${tempWarnings.length ? tempWarnings.join("<br>") : "Keine"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      els.historyList.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Datum</th>
+              <th>Temperature</th>
+              <th>Täglich</th>
+              <th>Wöchentlich</th>
+              <th>Außerhalb</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function exportCsv() {
+      const lines = [["Datum", "Typ", "Uhrzeit", "Eintrag", "Wert", "Grenzwert", "Ergebnis", "Notizen"]];
+      Object.keys(state.days).sort().forEach((date) => {
+        const data = state.days[date];
+        ["15", "23"].forEach((slot) => {
+          fridges.forEach((fridge) => {
+            const entry = data.temps[slot]?.[fridge.id] || {};
+            const status = temperatureStatus(fridge, entry.value);
+            lines.push([date, "Temperatur", `${slot}:00`, fridge.name, entry.value || "", `${fridge.min}/${fridge.max} °C`, status.label, entry.note || ""]);
+          });
+        });
+        dailyCleaning.forEach((item) => addCleaningCsv(lines, date, "Tägliche Reinigung", item, data.cleaning.daily[slug(item)]));
+        weeklyCleaning.forEach((item) => addCleaningCsv(lines, date, "Wöchentliche Reinigung", item, data.cleaning.weekly[slug(item)]));
+      });
+
+      const csv = lines.map((line) => line.map(csvCell).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `haccp-trattoria-il-gusto-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function addCleaningCsv(lines, date, type, item, entry = {}) {
+      lines.push([date, type, "", item, entry.done ? "Erledigt" : "Offen", "", entry.done ? "Ok" : "Fehlt", entry.note || ""]);
+    }
+
+    function clearDay() {
+      if (!confirm("Alle Daten des ausgewählten Tages löschen?")) return;
+      const date = selectedDate();
+      delete state.days[selectedDate()];
+      saveState();
+      deleteCloudDay(date);
+      render();
+    }
+
+    function clearAll() {
+      if (!confirm("Den gesamten gespeicherten Verlauf auf diesem Gerät löschen?")) return;
+      state = { days: {} };
+      saveState();
+      deleteCloudAll();
+      render();
+    }
+
+    function saveCloudConfig() {
+      cloudConfig = {
+        url: els.supabaseUrl.value.trim(),
+        key: els.supabaseKey.value.trim()
+      };
+      localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+      initCloud();
+      showToast("Konfiguration gespeichert");
+    }
+
+    async function initCloud() {
+      if (!cloudConfig.url || !cloudConfig.key || !window.supabase) {
+        setCloudStatus("Lokal", "Kein Konto verbunden", "Nicht verbunden", "");
+        return;
+      }
+      cloudClient = window.supabase.createClient(cloudConfig.url, cloudConfig.key);
+      const { data } = await cloudClient.auth.getUser();
+      cloudUser = data?.user || null;
+      if (cloudUser) {
+        setCloudStatus("Online", cloudUser.email, "Verbunden", "ok");
+        await pullCloudData();
+      } else {
+        setCloudStatus("Bereit", "Konfigurieren oder per E-Mail einloggen", "Zu verbinden", "");
+      }
+    }
+
+    async function signup() {
+      if (!ensureCloudReady()) return;
+      const email = els.loginEmail.value.trim();
+      const password = els.loginPassword.value;
+      if (!email || !password) return showToast("E-Mail und Passwort eingeben");
+      const { data, error } = await cloudClient.auth.signUp({ email, password });
+      if (error) return showToast(error.message);
+      cloudUser = data.user;
+      setCloudStatus("Online", email, "Verbunden", "ok");
+      await syncAll();
+      showToast("Konto erstellt");
+    }
+
+    async function login() {
+      if (!ensureCloudReady()) return;
+      const email = els.loginEmail.value.trim();
+      const password = els.loginPassword.value;
+      if (!email || !password) return showToast("E-Mail und Passwort eingeben");
+      const { data, error } = await cloudClient.auth.signInWithPassword({ email, password });
+      if (error) return showToast(error.message);
+      cloudUser = data.user;
+      setCloudStatus("Online", cloudUser.email, "Verbunden", "ok");
+      await pullCloudData();
+      await syncAll();
+      showToast("Eingeloggt");
+    }
+
+    async function logout() {
+      if (!cloudClient) return;
+      await cloudClient.auth.signOut();
+      cloudUser = null;
+      setCloudStatus("Lokal", "Konto getrennt", "Nicht verbunden", "");
+      showToast("Abgemeldet");
+    }
+
+    function ensureCloudReady() {
+      if (!cloudClient) {
+        showToast("Zuerst URL und Supabase-Schlüssel speichern");
+        return false;
+      }
+      return true;
+    }
+
+    function scheduleCloudSync(date) {
+      if (!cloudClient || !cloudUser || !state.days[date]) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => syncDay(date), 700);
+    }
+
+    async function syncDay(date) {
+      if (!cloudClient || !cloudUser || !state.days[date]) return;
+      setCloudStatus("Synchronisiere", cloudUser.email, "Speichern...", "");
+      const { error } = await cloudClient.from("haccp_records").upsert({
+        user_id: cloudUser.id,
+        business_id: BUSINESS_ID,
+        work_date: date,
+        payload: state.days[date],
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id,business_id,work_date" });
+      if (error) {
+        setCloudStatus("Fehler", cloudUser.email, "Online-Fehler", "warn");
+        showToast(error.message);
+        return;
+      }
+      setCloudStatus("Online", cloudUser.email, "Online gespeichert", "ok");
+    }
+
+    async function syncAll() {
+      if (!cloudClient || !cloudUser) return showToast("Zuerst mit E-Mail einloggen");
+      const dates = Object.keys(state.days);
+      for (const date of dates) {
+        await syncDay(date);
+      }
+      showToast("Synchronisiert");
+    }
+
+    async function pullCloudData() {
+      if (!cloudClient || !cloudUser) return;
+      const { data, error } = await cloudClient
+        .from("haccp_records")
+        .select("work_date,payload,updated_at")
+        .eq("business_id", BUSINESS_ID)
+        .order("work_date", { ascending: false });
+      if (error) {
+        showToast(error.message);
+        return;
+      }
+      data.forEach((record) => {
+        if (!state.days[record.work_date]) state.days[record.work_date] = record.payload;
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    async function deleteCloudDay(date) {
+      if (!cloudClient || !cloudUser) return;
+      await cloudClient.from("haccp_records").delete().eq("business_id", BUSINESS_ID).eq("work_date", date);
+    }
+
+    async function deleteCloudAll() {
+      if (!cloudClient || !cloudUser) return;
+      await cloudClient.from("haccp_records").delete().eq("business_id", BUSINESS_ID);
+    }
+
+    function setCloudStatus(stateLabel, userLabel, pillLabel, pillClass) {
+      els.cloudState.textContent = stateLabel;
+      els.cloudUser.textContent = userLabel;
+      els.cloudPill.textContent = pillLabel;
+      els.cloudPill.className = `pill ${pillClass || ""}`;
+    }
+
+    function showToast(message = "Gespeichert") {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 900);
+    }
+
+    function slug(value) {
+      return value.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[char]));
+    }
+
+    function csvCell(value) {
+      return `"${String(value ?? "").replaceAll('"', '""')}"`;
+    }
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(`${date}T12:00:00`));
+    }
+  </script>
+</body>
+</html>
